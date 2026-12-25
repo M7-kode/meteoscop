@@ -4,12 +4,15 @@
 
 Projet né dans l'équipe **KASTWO** au **NASA International Space Apps Challenge 2025**. La version du hackathon est gardée telle quelle dans [`hackathon-2025/`](hackathon-2025/).
 
+**En ligne : https://meteoscop.pages.dev**
+
 ## Lancer
 
 ```sh
 npm start        # http://localhost:8080
 npm test         # 18 tests
 npm run build    # prépare dist/, prêt à publier
+npm run deploy   # publie sur Cloudflare Pages
 ```
 
 Node 22 ou plus récent, aucune dépendance, aucune clé, aucun serveur : le navigateur parle directement à la NASA.
