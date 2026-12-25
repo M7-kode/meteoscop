@@ -1,17 +1,18 @@
 // D'une fenêtre d'heures à un verdict. Pas de note mystérieuse : on compte les fois où une limite est dépassée.
 import { realRain } from './calibration.js';
+import { CLEAR, dayAod, inSeason, visibility } from './haze.js';
 import { cosZenith, heatIndex, wbgt } from './heat.js';
 export const GUST = 1.66; // rafale de 3 s tirée du vent moyen, à l'intérieur des terres (Harper et al., OMM TD-1555, 2010)
 const HOUR = 3600000;
 /** Calcule une fois la chaleur de chaque heure : bouger une limite devient instantané. */
-export function derive(b, lat, lon, wanted = null) { b.hi ??= new Float32Array(b.n).fill(NaN); b.wb ??= new Float32Array(b.n).fill(NaN); for (let k = 0; k < b.n; k++) { if (wanted && !wanted(k)) continue; b.hi[k] = heatIndex(b.t[k], b.rh[k]); if (b.sun[k] >= 0) b.wb[k] = wbgt(b.t[k], b.rh[k], b.wind[k], b.sun[k], cosZenith(b.start + (k + 0.5) * HOUR, lat, lon)); } return b; }
+export function derive(b, lat, lon, wanted = null) { if (b.aod && b.cal?.haze) b.vis ??= new Float32Array(b.n).fill(CLEAR); b.hi ??= new Float32Array(b.n).fill(NaN); b.wb ??= new Float32Array(b.n).fill(NaN); for (let k = 0; k < b.n; k++) { if (wanted && !wanted(k)) continue; if (b.vis) b.vis[k] = inSeason(b.start + k * HOUR) ? visibility(b.cal.haze, dayAod(b, k, lon / 15)) : CLEAR; b.hi[k] = heatIndex(b.t[k], b.rh[k]); if (b.sun[k] >= 0) b.wb[k] = wbgt(b.t[k], b.rh[k], b.wind[k], b.sun[k], cosZenith(b.start + (k + 0.5) * HOUR, lat, lon)); } return b; }
 /** Mesures d'une fenêtre [i, j[ d'un bloc d'heures. */
 export function measure(b, i, j) {
-  const m = { rain: 0, gust: 0, wind: 0, wbgt: -99, heat: -99, cold: 99, humid: 0, t: 0, rainMax: 0, sun: 0 };
-  for (let k = i; k < j; k++) { const t = b.t[k], rh = b.rh[k], v = b.wind[k], r = b.rain[k]; if (!(t > -90 && rh >= 0 && v >= 0 && r >= 0)) return null; m.rain += r; m.rainMax = Math.max(m.rainMax, r); m.wind = Math.max(m.wind, v); m.gust = Math.max(m.gust, b.gust?.[k] >= 0 ? b.gust[k] : v * GUST); m.heat = Math.max(m.heat, b.hi[k]); m.wbgt = b.wb[k] > -90 ? Math.max(m.wbgt, b.wb[k]) : NaN; m.cold = Math.min(m.cold, t); m.humid = Math.max(m.humid, rh); m.t += t / (j - i); m.sun += (b.sun[k] || 0) / (j - i); }
+  const m = { rain: 0, gust: 0, wind: 0, wbgt: -99, heat: -99, cold: 99, humid: 0, t: 0, rainMax: 0, sun: 0, vis: CLEAR };
+  for (let k = i; k < j; k++) { const t = b.t[k], rh = b.rh[k], v = b.wind[k], r = b.rain[k]; if (!(t > -90 && rh >= 0 && v >= 0 && r >= 0)) return null; m.rain += r; m.rainMax = Math.max(m.rainMax, r); m.wind = Math.max(m.wind, v); m.gust = Math.max(m.gust, b.gust?.[k] >= 0 ? b.gust[k] : v * GUST); m.heat = Math.max(m.heat, b.hi[k]); m.wbgt = b.wb[k] > -90 ? Math.max(m.wbgt, b.wb[k]) : NaN; m.cold = Math.min(m.cold, t); if (b.vis) m.vis = Math.min(m.vis, b.vis[k]); m.humid = Math.max(m.humid, rh); m.t += t / (j - i); m.sun += (b.sun[k] || 0) / (j - i); }
   if (b.cal) { const mm = realRain(b.cal, m.rain, j - i); m.rainMax *= m.rain > 0 ? mm / m.rain : 0; m.rain = mm; } return m;
 }
-export const crosses = (m, l) => (l.key === 'cold' ? m.cold <= l.value : m[l.key] >= l.value);
+export const crosses = (m, l) => (l.key === 'cold' || l.key === 'vis' ? m[l.key] <= l.value : m[l.key] >= l.value);
 /** Vrai si toutes les mesures utiles à ces limites existent. Le soleil manque parfois dans les archives. */
 export const usable = (m, limits) => !!m && !limits.some((l) => !l.off && Number.isNaN(m[l.key]));
 export const verdict = (m, limits) => limits.filter((l) => !l.off && crosses(m, l)).map((l) => l.key);

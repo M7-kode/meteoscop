@@ -10,7 +10,7 @@ Projet né dans l'équipe **KASTWO** au **NASA International Space Apps Challeng
 
 ```sh
 npm start        # http://localhost:8080
-npm test         # 27 tests
+npm test         # 31 tests
 npm run build    # prépare dist/, prêt à publier
 npm run deploy   # publie sur Cloudflare Pages
 ```
@@ -19,12 +19,16 @@ Node 22 ou plus récent, aucune dépendance, aucune clé, aucun serveur : le nav
 
 ## Ce que ça fait
 
+Trois questions (quoi, où, quand), une réponse en une phrase, puis des détails à ouvrir si on veut.
+
 - **Rejouer** : 15 jours autour de la date, dans environ 25 années, soit près de 375 vrais jours. Une scène animée montre chacun avec sa pluie, son vent et son soleil.
 - **Compter** : « ton défilé est gâché 1 fois sur 12 », avec une fourchette d'incertitude.
 - **Prévoir** : à moins de 15 jours, 122 futurs calculés par trois centres météo.
 - **Décaler** : le risque pour chaque heure du jour et pour chaque date de l'année.
 - **Voir de l'espace** : la vraie photo satellite NASA du jour rejoué, au-dessus de la ville.
 - **Comparer** : le même événement dans quatre villes au plus, sans trancher quand l'écart peut venir du hasard.
+- **L'harmattan** : la brume sèche de novembre à mars, tirée des aérosols de la NASA et réglée sur la visibilité des aéroports.
+- **L'affiche** : une image 1080 × 1920 avec la scène et le verdict, prête pour un statut.
 - **Depuis ta naissance** : ce que les nuits ont gagné à cette date, d'après la NASA depuis 1981.
 - **Décider** : la règle coût-perte dit si la bâche vaut son prix.
 - **Emporter** : lien de partage et export CSV avec sources et unités.
@@ -33,7 +37,7 @@ Node 22 ou plus récent, aucune dépendance, aucune clé, aucun serveur : le nav
 
 | Source | Usage |
 |---|---|
-| [NASA POWER](https://power.larc.nasa.gov/), API horaire (MERRA-2, GEOS-IT, CERES) | température, humidité, vent, pluie et soleil, heure par heure |
+| [NASA POWER](https://power.larc.nasa.gov/), API horaire (MERRA-2, GEOS-IT, CERES) | température, humidité, vent, pluie, soleil et aérosols, heure par heure |
 | [NASA Worldview Snapshots](https://wvs.earthdata.nasa.gov/) (GIBS : Terra, Aqua, Suomi NPP, NOAA-20) | photos satellite du jour rejoué |
 | NASA POWER, valeurs quotidiennes depuis 1981 | évolution des nuits et des après-midi |
 | NASA GPM IMERG, stockage public `nasa-power` | témoin indépendant pour la pluie |
@@ -79,6 +83,8 @@ De règles publiées quand il y en a : WBGT à 32 °C (FIFA), 28 °C (World Athl
 | `src/space.js` | la photo satellite du jour |
 | `src/duel.js` | la comparaison de villes |
 | `src/climate.js` | la tendance depuis 1981 |
+| `src/haze.js` | la brume sèche |
+| `src/poster.js` | l'affiche |
 | `src/extras.js` | l'affichage de ces trois parties |
 | `src/scene.js` | la scène dessinée, 8 décors |
 | `src/app.js` | l'écran |
@@ -86,6 +92,19 @@ De règles publiées quand il y en a : WBGT à 32 °C (FIFA), 28 °C (World Athl
 ## Le réchauffement, vérifié
 
 `tools/check-climate.mjs` compare la NASA aux thermomètres de six villes du Bénin. En juin et en août depuis 1981, les nuits montent partout, nettement 11 fois sur 12. Depuis 1995, ce n'est net que 5 fois sur 12, contre 9 pour la NASA. En novembre et en janvier, les deux se contredisent souvent. La page le dit.
+
+## La brume sèche, vérifiée
+
+Part des jours, de novembre à mars, où l'on voit à 5 km ou moins, sur 2018-2025, jamais vues par le réglage :
+
+| | Aéroport | MétéoScope |
+|---|---|---|
+| Cotonou | 14,8 % | 14,5 % |
+| Lomé | 5,6 % | 8,7 % |
+| Niamey | 23,8 % | 24,6 % |
+| Ouagadougou | 14,4 % | 13,9 % |
+
+Dakar a raté ce test et n'est pas réglé. Un réglage emprunté au voisin se trompe du simple au double : à plus de 80 km de ces aéroports, la brume n'est pas calculée, et la page le dit. Refaire : `node tools/calibrate-haze.mjs <dossier> --write`, après `calibrate.mjs`.
 
 ## Ce que ça ne sait pas faire
 

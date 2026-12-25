@@ -1,10 +1,12 @@
 // NASA POWER étale la pluie : elle « bruine » presque chaque jour sous les tropiques, là où une averse tombe puis s'arrête.
 // Correction par quantiles : le total brut d'une fenêtre est remplacé par le total de même rang dans la réalité observée.
 // La table dépend de la durée de l'événement. Elle vient de tools/calibrate.mjs, qui compare la NASA aux relevés d'aéroports.
+import { pickHaze } from './haze.js';
 const RAD = Math.PI / 180;
 export function distance(a, b, c, d) { const x = Math.sin(((c - a) * RAD) / 2) ** 2 + Math.cos(a * RAD) * Math.cos(c * RAD) * Math.sin(((d - b) * RAD) / 2) ** 2; return 12742 * Math.asin(Math.sqrt(x)); }
 /** Choisit la correction : l'aéroport à moins de 80 km, sinon la moyenne des aéroports à moins de 900 km, sinon la moyenne générale, signalée comme telle. */
-export function pick(stations, lat, lon) {
+export function pick(stations, lat, lon) { const c = pickBase(stations, lat, lon); return c && { ...c, haze: pickHaze(stations, lat, lon, distance) }; }
+function pickBase(stations, lat, lon) {
   const near = stations.map((s) => ({ s, km: distance(lat, lon, s.lat, s.lon) })).sort((a, b) => a.km - b.km); if (!near.length) return null; if (near[0].km <= 80) return { level: 'station', name: near[0].s.name, km: near[0].km, ...near[0].s.fit };
   let set = near.filter((x) => x.km <= 900).map((x) => ({ fit: x.s.fit, w: 1 / Math.max(50, x.km) })); const level = set.length ? 'region' : 'far', warm = (v) => Math.abs(v) < 30; if (!set.length) set = near.filter((x) => warm(x.s.lat) === warm(lat)).map((x) => ({ fit: x.s.fit, w: 1 })); if (!set.length) return null;
   const sum = set.reduce((q, x) => q + x.w, 0), many = (f) => f(set[0].fit).map((_, i) => set.reduce((q, x) => q + f(x.fit)[i] * x.w, 0) / sum), rain = Object.fromEntries(Object.keys(set[0].fit.rain).map((d) => [d, { raw: many((f) => f.rain[d].raw), mm: many((f) => f.rain[d].mm) }]));

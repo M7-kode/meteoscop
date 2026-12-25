@@ -10,61 +10,63 @@
 <meta property="og:description" content="Choisis une activité, un lieu, une date. La NASA a déjà vu ce jour-là, tous les ans depuis 2001.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://meteoscop.pages.dev/">
-<meta property="og:image" content="https://meteoscop.pages.dev/icones/icone-512.png">
+<meta property="og:image" content="https://meteoscop.pages.dev/icones/partage.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icones/icone.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="polices/bagel.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
-<a class="skip" href="#verdict">Aller au résultat</a>
+<body data-view="start">
+<a class="skip" href="#main">Aller au contenu</a>
 <header>
   <a class="logo" href="./" aria-label="MétéoScope, accueil"><span aria-hidden="true">m<span class="e">e<svg viewBox="0 0 10 14"><path d="M8.6 1C5 3.6 1.4 6.8 1.4 9.6a3.4 3.4 0 0 0 6.8 0C8.2 7 8.2 4 8.6 1Z"/></svg></span>t<span class="e">e<svg viewBox="0 0 10 14"><path d="M8.6 1C5 3.6 1.4 6.8 1.4 9.6a3.4 3.4 0 0 0 6.8 0C8.2 7 8.2 4 8.6 1Z"/></svg></span>oscope</span></a>
-  <nav aria-label="Sections"><a href="#quand">Quand</a><a href="#villes">Villes</a><a href="#limites">Limites</a><a href="#climat">Climat</a><a href="#fiable">Fiabilité</a></nav>
+  <button type="button" id="restart">Recommencer</button>
 </header>
-<main>
-  <h1 class="phrase" id="phrase">Je prépare <label class="slot"><span id="s-act"></span><select id="act" aria-label="Activité"></select></label> à <button class="slot" id="place" type="button" aria-haspopup="dialog"><span id="s-place"></span></button>, le <label class="slot"><span id="s-date"></span><input id="date" type="date" aria-label="Date"></label>, de <label class="slot"><span id="s-from"></span><select id="from" aria-label="Heure de début"></select></label> à <label class="slot"><span id="s-to"></span><select id="to" aria-label="Heure de fin"></select></label>.</h1>
+<main id="main">
+  <section class="start" id="start">
+    <div data-step="1"><h1>La météo va-t-elle gâcher ton événement&nbsp;?</h1><p class="lead">Réponds à 3 questions. MétéoScope regarde ce qu’il s’est vraiment passé à cette date, chaque année depuis 2001, dans les archives de la NASA.</p><h2 tabindex="-1"><small>Question 1 sur 3</small> Tu prépares quoi&nbsp;?</h2><div id="choices" class="choices"></div><button type="button" class="back" id="more-choices">Autre chose</button></div>
+    <div data-step="2" hidden><h2 tabindex="-1"><small>Question 2 sur 3</small> C’est où&nbsp;?</h2><div id="cities" class="choices"></div><div class="row"><button type="button" id="start-here">Ma position</button><button type="button" id="start-other">Chercher une autre ville</button></div><button type="button" class="back">Retour</button></div>
+    <div data-step="3" hidden><h2 tabindex="-1"><small>Question 3 sur 3</small> C’est quand&nbsp;?</h2><div class="when-form"><label>Le jour<input type="date" id="start-date" required></label><label>De<select id="start-from"></select></label><label>À<select id="start-to"></select></label></div><p id="start-r" role="status"></p><button type="button" class="big" id="start-go">Voir la réponse</button><button type="button" class="back">Retour</button></div>
+  </section>
 
+  <div class="ask"><p class="phrase" id="phrase">Je prépare <label class="slot"><span id="s-act"></span><select id="act" aria-label="Activité"></select></label> à <button class="slot" id="place" type="button" aria-haspopup="dialog"><span id="s-place"></span></button>, le <label class="slot"><span id="s-date"></span><input id="date" type="date" aria-label="Date"></label>, de <label class="slot"><span id="s-from"></span><select id="from" aria-label="Heure de début"></select></label> à <label class="slot"><span id="s-to"></span><select id="to" aria-label="Heure de fin"></select></label>.</p><p class="hint">Touche un mot rouge pour le changer.</p></div>
+
+  <section class="verdict" id="verdict" aria-live="polite"><h2 id="v-title">Je demande à la NASA…</h2><p id="v-advice" class="advice"></p><p id="v-live" hidden></p><p id="v-text"></p><div id="reasons"></div><p class="small" id="v-margin"></p></section>
+
+  <p class="stage-say">Regarde ce même jour, une année après l’autre&nbsp;:</p>
   <section class="stage" aria-label="Rejeu">
     <canvas id="scene" role="img" aria-label="Scène illustrée du jour rejoué"></canvas>
     <p class="stamp" id="stamp" hidden></p>
     <div class="caption"><button id="play" type="button" aria-label="Mettre en pause"></button><p id="caption"></p></div>
   </section>
 
-  <section class="replays" aria-labelledby="h-replays">
-    <h2 id="h-replays">La même journée, dans chaque année</h2>
-    <p id="replays-text"></p>
-    <div id="grid" tabindex="0" role="slider" aria-label="Jours rejoués. Flèches pour se déplacer." aria-valuemin="0"></div>
-    <ul id="legend"></ul>
-  </section>
-
-  <section class="verdict" id="verdict" aria-live="polite"><h2 id="v-title">Je demande à la NASA…</h2><p id="v-text"></p><div id="reasons"></div></section>
-
   <section class="futures" id="futures" hidden><h2 id="f-title"></h2><p id="f-text"></p><div id="crowd" role="img"></div><p class="small" id="f-src"></p></section>
 
-  <section class="space" id="espace" aria-labelledby="space-t"><div id="hublot"><canvas id="photo" width="720" height="720" role="img" aria-label="Aucune photo chargée"></canvas><span id="pin" aria-hidden="true"></span></div><div aria-live="polite"><h2 id="space-t"></h2><p id="space-p"></p><div class="row"><button type="button" id="look">Voir le jour affiché</button><button type="button" id="wet">Voir le jour le plus pluvieux</button></div></div></section>
-
-  <section class="when" id="quand">
-    <h2>Et si tu décalais ?</h2>
+  <h2 class="more">Pour aller plus loin</h2>
+  <details class="q when" id="quand"><summary><h2>Une autre heure serait-elle mieux ?</h2><span class="peek" id="peek-quand"></span></summary><div class="in">
     <p id="when-text"></p>
     <div id="hours" class="bars"></div>
     <div id="year"><button id="scan" type="button" class="big">Trouver la meilleure date de l’année</button><p class="small">Charge douze années entières, environ 1,7 Mo.</p></div>
-  </section>
+  </div></details>
+  <details class="q duel" id="villes"><summary><h2>Et dans une autre ville ?</h2><span class="peek" id="peek-villes"></span></summary><div class="in"><h3 id="duel-t"></h3><p id="duel-p" aria-live="polite"></p><div id="duel-rows"></div><div class="row" id="duel-add"></div></div></details>
+  <details class="q cost" id="cout"><summary><h2>Faut-il payer une protection ?</h2><span class="peek" id="peek-cout"></span></summary><div class="in"><p class="sum">Me protéger coûte <span class="money"><input id="cost" inputmode="numeric" size="8" aria-label="Coût de la protection"></span>, et si c’est gâché je perds <span class="money"><input id="loss" inputmode="numeric" size="8" aria-label="Perte si l’événement est gâché"></span> <span id="cur"></span>.</p><p id="advice" aria-live="polite"></p></div></details>
+  <details class="q limits" id="limites"><summary><h2>C’est quoi, « gâché » ?</h2><span class="peek" id="peek-limites"></span></summary><div class="in"><p>C’est gâché dès qu’une de ces limites est dépassée. Bouge les curseurs pour mettre les tiennes.</p><div id="sliders"></div><button id="reset" type="button">Remettre les valeurs de départ</button></div></details>
+  <details class="q replays" id="jours"><summary><h2>Voir tous les jours, année par année</h2><span class="peek" id="peek-jours"></span></summary><div class="in">
+    <p id="replays-text"></p>
+    <div id="grid" tabindex="0" role="slider" aria-label="Jours rejoués. Flèches pour se déplacer." aria-valuemin="0"></div>
+    <ul id="legend"></ul>
+  </div></details>
+  <details class="q space" id="espace"><summary><h2>Voir le ciel ce jour-là, depuis l’espace</h2><span class="peek" id="peek-espace">Une vraie photo satellite de la NASA</span></summary><div class="in"><div id="hublot"><canvas id="photo" width="720" height="720" role="img" aria-label="Aucune photo chargée"></canvas><span id="pin" aria-hidden="true"></span></div><div aria-live="polite"><h3 id="space-t"></h3><p id="space-p"></p><div class="row"><button type="button" id="look">Voir le jour affiché</button><button type="button" id="wet">Voir le jour le plus pluvieux</button></div></div></div></details>
+  <details class="q climate" id="climat"><summary><h2>Fait-il plus chaud qu’à ma naissance ?</h2><span class="peek" id="peek-climat">Choisis ton année de naissance</span></summary><div class="in"><p class="sum">Je suis né·e en <label class="slot"><select id="born" aria-label="Année de naissance"></select></label>.</p><h3 id="clim-t" aria-live="polite"></h3><p id="clim-p"></p><div id="stripes"></div></div></details>
+  <details class="q trust" id="fiable"><summary><h2>Peut-on s’y fier ?</h2><span class="peek" id="peek-fiable">La méthode, les tests, les limites</span></summary><div class="in"><div id="trust"></div></div></details>
 
-  <section class="duel" id="villes"><h2 id="duel-t"></h2><p id="duel-p" aria-live="polite"></p><div id="duel-rows"></div><div class="row" id="duel-add"></div></section>
-
-  <section class="limits" id="limites"><h2>À partir de quand c’est raté&nbsp;?</h2><p>Une limite dépassée pendant l’événement suffit. Certaines viennent d’une norme, d’autres sont de simples repères&nbsp;: règle-les sur ton cas.</p><div id="sliders"></div><button id="reset" type="button">Remettre les valeurs de départ</button></section>
-
-  <section class="cost"><h2>Faut-il louer la bâche&nbsp;?</h2><p class="sum">Me protéger coûte <span class="money"><input id="cost" inputmode="numeric" size="8" aria-label="Coût de la protection"></span>, et si c’est gâché je perds <span class="money"><input id="loss" inputmode="numeric" size="8" aria-label="Perte si l’événement est gâché"></span> <span id="cur"></span>.</p><p id="advice" aria-live="polite"></p></section>
-
-  <section class="climate" id="climat"><p class="sum">Je suis né·e en <label class="slot"><select id="born" aria-label="Année de naissance"></select></label>.</p><h2 id="clim-t" aria-live="polite"></h2><p id="clim-p"></p><div id="stripes"></div></section>
-
-  <section class="trust" id="fiable"><h2>Peut-on croire la NASA&nbsp;?</h2><div id="trust"></div></section>
-
-  <section class="take"><h2>Emporter</h2><div class="row"><button id="share" type="button">Copier le lien</button><button id="csv" type="button">Télécharger les données (CSV)</button></div><p id="take-r" role="status"></p></section>
+  <section class="take"><h2>Partager</h2><p>Une affiche avec ta scène et ton résultat, prête pour un statut. Elle montre le jour affiché dans le dessin.</p><div class="row"><button id="poster" type="button" class="big">Faire l’affiche</button></div><figure id="poster-box" hidden><img id="poster-img" alt="" width="1080" height="1920"><figcaption class="row"><button type="button" id="poster-share">Partager</button><a class="btn" id="poster-save" download="meteoscope.png">Télécharger</a></figcaption></figure><div class="row"><button id="share" type="button">Copier le lien</button><button id="csv" type="button">Télécharger les données (CSV)</button></div><p id="take-r" role="status"></p></section>
 </main>
 <footer>
-  <p><strong>Données.</strong> Météo : <a href="https://power.larc.nasa.gov/">NASA POWER</a>, issu de MERRA-2 et GEOS-IT ; soleil : CERES. Photos : <a href="https://worldview.earthdata.nasa.gov/">NASA Worldview Snapshots</a>, imagerie GIBS (MODIS, VIIRS). Futurs : ECMWF, NOAA et DWD, servis par <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0). Relevés d’aéroports : <a href="https://mesonet.agron.iastate.edu/">Iowa Environmental Mesonet</a>. Villes : GeoNames.</p>
+  <p><strong>Données.</strong> Météo : <a href="https://power.larc.nasa.gov/">NASA POWER</a>, issu de MERRA-2 et GEOS-IT ; soleil et aérosols : CERES. Photos : <a href="https://worldview.earthdata.nasa.gov/">NASA Worldview Snapshots</a>, imagerie GIBS (MODIS, VIIRS). Futurs : ECMWF, NOAA et DWD, servis par <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0). Relevés d’aéroports : <a href="https://mesonet.agron.iastate.edu/">Iowa Environmental Mesonet</a>. Villes : GeoNames.</p>
   <p><strong>Origine.</strong> Projet de l’équipe KASTWO au NASA International Space Apps Challenge 2025, défi « Will It Rain On My Parade? ». Version 2 par Malick Aminou. La NASA n’a pas validé cette application.</p>
   <p>MétéoScope aide à décider. Pour ta sécurité, suis les alertes de ton service météo : <a href="https://www.meteobenin.bj/">Météo Bénin</a>.</p>
 </footer>
