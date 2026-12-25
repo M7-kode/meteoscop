@@ -11,3 +11,6 @@ __pycache__
 activities.csv
 impact_reports.csv
 weather_history.csv
+node_modules/
+dist/
+.wrangler/

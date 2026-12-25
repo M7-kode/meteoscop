@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>MétéoScope, rejoue ta journée dans les données de la NASA</title>
+<meta name="description" content="Un défilé, un mariage, un match ? MétéoScope rejoue ton événement dans chaque année enregistrée par la NASA depuis 2001 et compte les fois où ça tourne mal.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#E8EBDA">
+<meta property="og:title" content="MétéoScope : ton événement, rejoué dans 24 ans de météo">
+<meta property="og:description" content="Choisis une activité, un lieu, une date. La NASA a déjà vu ce jour-là, tous les ans depuis 2001.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://meteoscop.pages.dev/">
+<meta property="og:image" content="https://meteoscop.pages.dev/icones/icone-512.png">
+<link rel="icon" href="icones/icone.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="polices/bagel.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#verdict">Aller au résultat</a>
+<header>
+  <a class="logo" href="./" aria-label="MétéoScope, accueil"><span aria-hidden="true">m<span class="e">e<svg viewBox="0 0 10 14"><path d="M8.6 1C5 3.6 1.4 6.8 1.4 9.6a3.4 3.4 0 0 0 6.8 0C8.2 7 8.2 4 8.6 1Z"/></svg></span>t<span class="e">e<svg viewBox="0 0 10 14"><path d="M8.6 1C5 3.6 1.4 6.8 1.4 9.6a3.4 3.4 0 0 0 6.8 0C8.2 7 8.2 4 8.6 1Z"/></svg></span>oscope</span></a>
+  <nav aria-label="Sections"><a href="#limites">Limites</a><a href="#quand">Quand</a><a href="#fiable">Fiabilité</a></nav>
+</header>
+<main>
+  <h1 class="phrase" id="phrase">Je prépare <label class="slot"><span id="s-act"></span><select id="act" aria-label="Activité"></select></label> à <button class="slot" id="place" type="button" aria-haspopup="dialog"><span id="s-place"></span></button>, le <label class="slot"><span id="s-date"></span><input id="date" type="date" aria-label="Date"></label>, de <label class="slot"><span id="s-from"></span><select id="from" aria-label="Heure de début"></select></label> à <label class="slot"><span id="s-to"></span><select id="to" aria-label="Heure de fin"></select></label>.</h1>
+
+  <section class="stage" aria-label="Rejeu">
+    <canvas id="scene" role="img" aria-label="Scène illustrée du jour rejoué"></canvas>
+    <p class="stamp" id="stamp" hidden></p>
+    <div class="caption"><button id="play" type="button" aria-label="Mettre en pause"></button><p id="caption"></p></div>
+  </section>
+
+  <section class="replays" aria-labelledby="h-replays">
+    <h2 id="h-replays">La même journée, dans chaque année</h2>
+    <p id="replays-text"></p>
+    <div id="grid" tabindex="0" role="slider" aria-label="Jours rejoués. Flèches pour se déplacer." aria-valuemin="0"></div>
+    <ul id="legend"></ul>
+  </section>
+
+  <section class="verdict" id="verdict" aria-live="polite"><h2 id="v-title">Je demande à la NASA…</h2><p id="v-text"></p><div id="reasons"></div></section>
+
+  <section class="futures" id="futures" hidden><h2 id="f-title"></h2><p id="f-text"></p><div id="crowd" role="img"></div><p class="small" id="f-src"></p></section>
+
+  <section class="when" id="quand">
+    <h2>Et si tu décalais ?</h2>
+    <p id="when-text"></p>
+    <div id="hours" class="bars"></div>
+    <div id="year"><button id="scan" type="button" class="big">Trouver la meilleure date de l’année</button><p class="small">Charge douze années entières, environ 1,7 Mo.</p></div>
+  </section>
+
+  <section class="limits" id="limites"><h2>À partir de quand c’est raté&nbsp;?</h2><p>Une limite dépassée pendant l’événement suffit. Certaines viennent d’une norme, d’autres sont de simples repères&nbsp;: règle-les sur ton cas.</p><div id="sliders"></div><button id="reset" type="button">Remettre les valeurs de départ</button></section>
+
+  <section class="cost"><h2>Faut-il louer la bâche&nbsp;?</h2><p class="sum">Me protéger coûte <span class="money"><input id="cost" inputmode="numeric" size="8" aria-label="Coût de la protection"></span>, et si c’est gâché je perds <span class="money"><input id="loss" inputmode="numeric" size="8" aria-label="Perte si l’événement est gâché"></span> <span id="cur"></span>.</p><p id="advice" aria-live="polite"></p></section>
+
+  <section class="trust" id="fiable"><h2>Peut-on croire la NASA&nbsp;?</h2><div id="trust"></div></section>
+
+  <section class="take"><h2>Emporter</h2><div class="row"><button id="share" type="button">Copier le lien</button><button id="csv" type="button">Télécharger les données (CSV)</button></div><p id="take-r" role="status"></p></section>
+</main>
+<footer>
+  <p><strong>Données.</strong> Météo : <a href="https://power.larc.nasa.gov/">NASA POWER</a>, issu de MERRA-2 et GEOS-IT ; soleil : CERES. Futurs : ECMWF, NOAA et DWD, servis par <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0). Relevés d’aéroports : <a href="https://mesonet.agron.iastate.edu/">Iowa Environmental Mesonet</a>. Villes : GeoNames.</p>
+  <p><strong>Origine.</strong> Projet de l’équipe KASTWO au NASA International Space Apps Challenge 2025, défi « Will It Rain On My Parade? ». Version 2 par Malick Aminou. La NASA n’a pas validé cette application.</p>
+  <p>MétéoScope aide à décider. Pour ta sécurité, suis les alertes de ton service météo : <a href="https://www.meteobenin.bj/">Météo Bénin</a>.</p>
+</footer>
+<dialog id="dlg" aria-labelledby="dlg-t"><form method="dialog"><h2 id="dlg-t">Où ça se passe&nbsp;?</h2><label for="q">Ville, ou coordonnées comme 6.37, 2.42</label><input id="q" autocomplete="off" spellcheck="false"><ul id="found"></ul><div class="row"><button type="button" id="here">Utiliser ma position</button><button value="close">Fermer</button></div><p id="dlg-r" role="status"></p></form></dialog>
+<script type="module" src="src/app.js"></script>
+</body>
+</html>

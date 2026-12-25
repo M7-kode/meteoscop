@@ -1,80 +1,80 @@
 # MétéoScope
 
-> **Will It Rain On My Parade?** Une application qui dit, pour une activité en plein air donnée, quel risque la météo fait peser sur elle : maintenir ou reporter.
+> **Will it rain on my parade?** Tu donnes une activité, un lieu, une date et des heures. MétéoScope rejoue ce moment dans chaque année enregistrée par la NASA depuis 2001, et compte les fois où ça tourne mal.
 
-![Python](https://img.shields.io/badge/Python-3-3776AB?logo=python&logoColor=white)
-![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
-![scikit-learn](https://img.shields.io/badge/scikit--learn-Gradient%20Boosting-F7931E?logo=scikitlearn&logoColor=white)
-![NASA](https://img.shields.io/badge/NASA%20Space%20Apps-2025-0B3D91?logo=nasa&logoColor=white)
+Projet né dans l'équipe **KASTWO** au **NASA International Space Apps Challenge 2025**. La version du hackathon est gardée telle quelle dans [`hackathon-2025/`](hackathon-2025/).
 
-Projet de l'équipe **KASTWO** pour le **NASA International Space Apps Challenge 2025**.
+## Lancer
 
----
-
-## Le problème
-
-Planifier une activité en extérieur en ville est difficile : chaleur, froid, vent, humidité ou pluie peuvent gâcher un événement, mettre en danger le public ou faire perdre de l'argent. Une prévision générale ne dit pas si **votre** activité est menacée.
-
-## La solution
-
-MétéoScope évalue le risque **propre à chaque activité** :
-
-- un **score de risque** clair (faible, modéré, élevé, critique) pour l'événement prévu ;
-- une **recommandation** : maintenir ou reporter ;
-- des indications adaptées au type d'activité.
-
-Activités prises en charge : défilé, concert en plein air, mariage en extérieur, chantier, sport, agriculture. Chacune a ses facteurs critiques (pluie, vent, température, humidité, visibilité) et ses seuils.
-
-## Comment ça marche
-
-1. **Données météo** : [Open-Meteo](https://open-meteo.com/) pour les prévisions horaires locales, [NASA POWER](https://power.larc.nasa.gov/) pour les statistiques climatiques quotidiennes.
-2. **Fenêtre de l'activité** : seules les heures de l'événement sont retenues.
-3. **Facteurs critiques** : chaque activité pondère les conditions qui la concernent.
-4. **Score d'impact** : un modèle de *Gradient Boosting* (scikit-learn) estime la probabilité de perturbation, combinée aux poids de l'activité.
-5. **Apprentissage** : les retours des utilisateurs (activité annulée ou non) sont enregistrés et le modèle peut être réentraîné.
-
----
-
-## Démarrage
-
-```bash
-git clone https://github.com/M7-kode/meteoscop.git
-cd meteoscop
-python -m venv .venv
-source .venv/bin/activate          # Windows : .venv\Scripts\activate
-pip install fastapi uvicorn requests pandas numpy scikit-learn
-uvicorn main:app --reload
+```sh
+npm start        # http://localhost:8080
+npm test         # 18 tests
+npm run build    # prépare dist/, prêt à publier
 ```
 
-- Accueil : <http://localhost:8000>
-- Tableau de bord urbain (carte Leaflet) : <http://localhost:8000/urban_dashboard>
-- Documentation de l'API : <http://localhost:8000/docs>
+Node 22 ou plus récent, aucune dépendance, aucune clé, aucun serveur : le navigateur parle directement à la NASA.
 
-Au premier lancement, trois fichiers CSV sont créés dans le dossier de lancement : activités, historique météo et retours d'impact.
+## Ce que ça fait
 
-## API
+- **Rejouer** : 15 jours autour de la date, dans environ 25 années, soit près de 375 vrais jours. Une scène animée montre chacun avec sa pluie, son vent et son soleil.
+- **Compter** : « ton défilé est gâché 1 fois sur 12 », avec une fourchette d'incertitude.
+- **Prévoir** : à moins de 15 jours, 122 futurs calculés par trois centres météo.
+- **Décaler** : le risque pour chaque heure du jour et pour chaque date de l'année.
+- **Décider** : la règle coût-perte dit si la bâche vaut son prix.
+- **Emporter** : lien de partage et export CSV avec sources et unités.
 
-| Route | Rôle |
+## Les données
+
+| Source | Usage |
 |---|---|
-| `GET /check_activity` | Évaluer le risque météo d'une activité |
-| `GET /check_multiple_activities` | Évaluer plusieurs activités d'un coup |
-| `GET /list_activities` · `GET /activity_history` | Activités enregistrées et historique |
-| `GET /submit_feedback` | Indiquer si l'activité a été perturbée |
-| `GET /retrain_model` | Réentraîner le modèle avec les retours |
-| `GET /download_activities` · `/download_weather` · `/download_reports` | Exporter les données en CSV |
-| `GET /urban_dashboard` | Carte interactive |
+| [NASA POWER](https://power.larc.nasa.gov/), API horaire (MERRA-2, GEOS-IT, CERES) | température, humidité, vent, pluie et soleil, heure par heure |
+| NASA GPM IMERG, stockage public `nasa-power` | témoin indépendant pour la pluie |
+| [Iowa Environmental Mesonet](https://mesonet.agron.iastate.edu/) | relevés horaires de 9 aéroports, pour corriger la NASA |
+| NOAA GHCN-Daily | pluviomètre de Cotonou, témoin indépendant |
+| [Open-Meteo](https://open-meteo.com/) (CC BY 4.0) | prévisions d'ensemble ECMWF, NOAA et DWD, et recherche de villes |
 
-Les paramètres de chaque route sont décrits dans `/docs`.
+L'API gratuite d'Open-Meteo est réservée à un usage non commercial.
 
-## Contenu du dépôt
+## Pourquoi corriger la NASA
 
-| Fichier | Contenu |
+Une maille d'environ 50 km étale les averses tropicales. À Cotonou, par tranches de 3 heures, la NASA brute voit de la pluie 29 % du temps, l'aéroport 5,8 %. MétéoScope applique une correction par quantiles, calculée sur 2010-2017 puis **testée sur 2018-2025** :
+
+| Écart moyen, en points | NASA brute | Corrigée |
+|---|---|---|
+| Cotonou | 23,1 | 2,8 |
+| Lomé | 18,1 | 2,4 |
+| Accra | 20,6 | 2,2 |
+| Lagos | 23,8 | 5,1 |
+| Abidjan | 22,5 | 6,8 |
+| Niamey | 6,7 | 3,0 |
+| Ouagadougou | 11,3 | 3,8 |
+| Dakar | 8,6 | 1,1 |
+| Paris | 8,0 | 6,7 |
+
+Loin de ces aéroports, l'application le dit et le résultat n'est qu'une indication.
+
+Refaire la correction : `tools/fetch-stations.sh` pour la NASA, les CSV d'aéroports dans `metar/`, puis `node tools/calibrate.mjs <dossier>`.
+
+## Les limites viennent d'où
+
+De règles publiées quand il y en a : WBGT à 32 °C (FIFA), 28 °C (World Athletics, ACGIH, même méthode que l'ISO 7243), indice de chaleur du National Weather Service, 85 % d'humidité pour peindre (ISO 8502-4), échelle de Beaufort, limites de grue et de drone. Les autres, surtout la pluie, sont des repères de l'équipe, signalés comme tels et réglables. Tout est dans `src/activities.js`.
+
+## Les fichiers
+
+| Fichier | Rôle |
 |---|---|
-| `main.py` | L'application FastAPI complète |
-| `docu.pdf` | Présentation du projet |
-| `Drawing Inferences.pptx` | Support de présentation |
+| `src/nasa.js` | charge la NASA et découpe les fenêtres |
+| `src/calibration.js` | corrige pluie, chaleur, humidité et vent |
+| `src/heat.js` | WBGT de Liljegren, indice de chaleur, hauteur du soleil |
+| `src/risk.js` | mesures, verdict, incertitude, règle coût-perte |
+| `src/ensemble.js` | les 122 futurs |
+| `src/scene.js` | la scène dessinée, 8 décors |
+| `src/app.js` | l'écran |
+
+## Ce que ça ne sait pas faire
+
+Une averse très locale, un coup de vent d'orage, une rue plus chaude que l'aéroport. Les rafales passées sont estimées à partir du vent moyen. MétéoScope ne remplace pas les alertes de [Météo Bénin](https://www.meteobenin.bj/). La NASA n'a pas validé cette application.
 
 ## Équipe
 
-Projet de l'équipe **KASTWO**, avec **Malick Aminou** · [@M7-kode](https://github.com/M7-kode)\
-[LinkedIn](https://www.linkedin.com/in/malick-aminou-85a700343) · aminoumalickmich@gmail.com
+Idée et prototype : équipe **KASTWO**, Space Apps 2025. Version 2 : **Malick Aminou** ([@M7-kode](https://github.com/M7-kode)). Polices Bagel Fat One et Rethink Sans, licence OFL.
