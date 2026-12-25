@@ -9,7 +9,7 @@ export function parse(json, start) {
   const P = json.properties.parameter, keys = Object.keys(P.T2M), n = keys.length, col = (k, f) => Float32Array.from(keys, (q) => { const v = P[k]?.[q]; return v == null || v < -900 ? NaN : f(v); });
   return { start, n, t: col('T2M', (v) => v), rh: col('RH2M', (v) => v), wind: col('WS10M', (v) => v), rain: col('PRECTOTCORR', (v) => Math.max(0, v)), sun: col('ALLSKY_SFC_SW_DWN', (v) => v / 0.0036) }; // MJ/h → W/m²
 }
-async function getJson(url, signal) {
+export async function getJson(url, signal) {
   const key = 'meteoscope-nasa-1', store = globalThis.caches ? await caches.open(key).catch(() => null) : null, hit = store && (await store.match(url)); if (hit) return hit.json();
   for (let i = 0; ; i++) { try { const r = await fetch(url, { signal }); if (r.ok) { if (store) await store.put(url, r.clone()).catch(() => {}); return r.json(); } if (r.status < 500 && r.status !== 429) throw Object.assign(new Error('nasa ' + r.status), { fatal: true }); throw new Error('nasa ' + r.status); } catch (e) { if (e.name === 'AbortError' || e.fatal || i >= 3) throw e; await new Promise((s) => setTimeout(s, 700 * 2 ** i)); } }
 }

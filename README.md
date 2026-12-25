@@ -10,7 +10,7 @@ Projet né dans l'équipe **KASTWO** au **NASA International Space Apps Challeng
 
 ```sh
 npm start        # http://localhost:8080
-npm test         # 18 tests
+npm test         # 27 tests
 npm run build    # prépare dist/, prêt à publier
 npm run deploy   # publie sur Cloudflare Pages
 ```
@@ -23,6 +23,9 @@ Node 22 ou plus récent, aucune dépendance, aucune clé, aucun serveur : le nav
 - **Compter** : « ton défilé est gâché 1 fois sur 12 », avec une fourchette d'incertitude.
 - **Prévoir** : à moins de 15 jours, 122 futurs calculés par trois centres météo.
 - **Décaler** : le risque pour chaque heure du jour et pour chaque date de l'année.
+- **Voir de l'espace** : la vraie photo satellite NASA du jour rejoué, au-dessus de la ville.
+- **Comparer** : le même événement dans quatre villes au plus, sans trancher quand l'écart peut venir du hasard.
+- **Depuis ta naissance** : ce que les nuits ont gagné à cette date, d'après la NASA depuis 1981.
 - **Décider** : la règle coût-perte dit si la bâche vaut son prix.
 - **Emporter** : lien de partage et export CSV avec sources et unités.
 
@@ -31,9 +34,11 @@ Node 22 ou plus récent, aucune dépendance, aucune clé, aucun serveur : le nav
 | Source | Usage |
 |---|---|
 | [NASA POWER](https://power.larc.nasa.gov/), API horaire (MERRA-2, GEOS-IT, CERES) | température, humidité, vent, pluie et soleil, heure par heure |
+| [NASA Worldview Snapshots](https://wvs.earthdata.nasa.gov/) (GIBS : Terra, Aqua, Suomi NPP, NOAA-20) | photos satellite du jour rejoué |
+| NASA POWER, valeurs quotidiennes depuis 1981 | évolution des nuits et des après-midi |
 | NASA GPM IMERG, stockage public `nasa-power` | témoin indépendant pour la pluie |
 | [Iowa Environmental Mesonet](https://mesonet.agron.iastate.edu/) | relevés horaires de 9 aéroports, pour corriger la NASA |
-| NOAA GHCN-Daily | pluviomètre de Cotonou, témoin indépendant |
+| NOAA GHCN-Daily | pluviomètre de Cotonou et thermomètres de six villes du Bénin, témoins indépendants |
 | [Open-Meteo](https://open-meteo.com/) (CC BY 4.0) | prévisions d'ensemble ECMWF, NOAA et DWD, et recherche de villes |
 
 L'API gratuite d'Open-Meteo est réservée à un usage non commercial.
@@ -71,8 +76,16 @@ De règles publiées quand il y en a : WBGT à 32 °C (FIFA), 28 °C (World Athl
 | `src/heat.js` | WBGT de Liljegren, indice de chaleur, hauteur du soleil |
 | `src/risk.js` | mesures, verdict, incertitude, règle coût-perte |
 | `src/ensemble.js` | les 122 futurs |
+| `src/space.js` | la photo satellite du jour |
+| `src/duel.js` | la comparaison de villes |
+| `src/climate.js` | la tendance depuis 1981 |
+| `src/extras.js` | l'affichage de ces trois parties |
 | `src/scene.js` | la scène dessinée, 8 décors |
 | `src/app.js` | l'écran |
+
+## Le réchauffement, vérifié
+
+`tools/check-climate.mjs` compare la NASA aux thermomètres de six villes du Bénin. En juin et en août depuis 1981, les nuits montent partout, nettement 11 fois sur 12. Depuis 1995, ce n'est net que 5 fois sur 12, contre 9 pour la NASA. En novembre et en janvier, les deux se contredisent souvent. La page le dit.
 
 ## Ce que ça ne sait pas faire
 

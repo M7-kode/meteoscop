@@ -1,0 +1,9 @@
+// Le même événement dans plusieurs villes : mêmes jours, mêmes heures locales, mêmes limites, chaque ville avec sa correction.
+import { derive, measure, summarise } from './risk.js'; import { loadReplays, slice, SPREAD } from './nasa.js'; import { pick } from './calibration.js'; import { offsetAt } from './place.js';
+const DAY = 86400000; export const MAX_RIVALS = 3;
+export async function loadRival(place, { dateMs, stations, signal }) { const d = new Date(dateMs), cal = pick(stations, place.lat, place.lon), r = await loadReplays({ lat: place.lat, lon: place.lon, month: d.getUTCMonth() + 1, day: d.getUTCDate(), cal, signal }); if (!r.blocks.length) throw new Error('vide'); for (const b of r.blocks) derive(b, place.lat, place.lon); return { blocks: r.blocks, cal }; }
+export function rate(blocks, tz, { dateMs, from, hours, limits }) { const off = offsetAt(tz ?? 'UTC', dateMs), cells = []; for (const b of blocks) for (let o = -SPREAD; o <= SPREAD; o++) { const s = slice(b, b.centre + o * DAY, from, hours, off); cells.push({ year: b.year, m: s && measure(b, ...s) }); } return summarise(cells, limits); }
+/** Classement, et réponse honnête : si les fourchettes se chevauchent, on ne tranche pas. */
+export function rank(L) { const s = L.filter((x) => x.sum?.n).sort((a, b) => a.sum.p - b.sum.p); return { order: s, clear: s.length > 1 && s[0].sum.hi < s[1].sum.lo }; }
+export const packRivals = (L) => L.map((p) => [p.name.replace(/[~|]/g, ' '), p.lat.toFixed(3), p.lon.toFixed(3), p.tz ?? ''].join('~')).join('|');
+export function unpackRivals(s) { return (s ?? '').split('|').map((q) => q.split('~')).filter((a) => a.length === 4 && a[0] && a[1] !== '' && a[2] !== '' && Math.abs(+a[1]) <= 90 && Math.abs(+a[2]) <= 180).slice(0, MAX_RIVALS).map(([name, lat, lon, tz]) => ({ name: name.slice(0, 60), lat: +lat, lon: +lon, tz: tz || null })); }
