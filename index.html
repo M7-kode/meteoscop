@@ -23,7 +23,7 @@
 <a class="skip" href="#main">Aller au contenu</a>
 <header>
   <a class="logo" href="./" aria-label="MétéoScope, accueil"><span aria-hidden="true">m<span class="e">e<svg viewBox="0 0 10 14"><path d="M8.6 1C5 3.6 1.4 6.8 1.4 9.6a3.4 3.4 0 0 0 6.8 0C8.2 7 8.2 4 8.6 1Z"/></svg></span>t<span class="e">e<svg viewBox="0 0 10 14"><path d="M8.6 1C5 3.6 1.4 6.8 1.4 9.6a3.4 3.4 0 0 0 6.8 0C8.2 7 8.2 4 8.6 1Z"/></svg></span>oscope</span></a>
-  <button type="button" id="restart">Recommencer</button>
+  <button type="button" id="to-book">Mon carnet</button><button type="button" id="restart">Recommencer</button>
 </header>
 <main id="main">
   <section class="start" id="start">
@@ -32,9 +32,10 @@
     <div data-step="3" hidden><h2 tabindex="-1"><small>Question 3 sur 3</small> C’est quand&nbsp;?</h2><div class="when-form"><label>Le jour<input type="date" id="start-date" required></label><label>De<select id="start-from"></select></label><label>À<select id="start-to"></select></label></div><p id="start-r" role="status"></p><button type="button" class="big" id="start-go">Voir la réponse</button><button type="button" class="back">Retour</button></div>
   </section>
 
+  <section class="book" id="book"><h1 id="book-t" tabindex="-1">Mon carnet de vérité</h1><p class="lead">Garde un événement avant qu’il arrive. Après, dis-moi ce qui s’est passé : on verra si MétéoScope avait raison.</p><div id="book-score" aria-live="polite"></div><p id="book-empty">Ton carnet est vide. Réponds aux 3 questions, puis touche « Garder dans mon carnet » sous la réponse.</p><p id="book-r" role="status"></p><ul id="book-list"></ul><button type="button" class="big" id="book-new">Ajouter un événement</button><p class="small">Ton carnet reste dans ce navigateur, sur cet appareil. Il n’est envoyé nulle part. Si tu effaces les données du site, il disparaît.</p></section>
   <div class="ask"><p class="phrase" id="phrase">Je prépare <label class="slot"><span id="s-act"></span><select id="act" aria-label="Activité"></select></label> à <button class="slot" id="place" type="button" aria-haspopup="dialog"><span id="s-place"></span></button>, le <label class="slot"><span id="s-date"></span><input id="date" type="date" aria-label="Date"></label>, de <label class="slot"><span id="s-from"></span><select id="from" aria-label="Heure de début"></select></label> à <label class="slot"><span id="s-to"></span><select id="to" aria-label="Heure de fin"></select></label>.</p><p class="hint">Touche un mot rouge pour le changer.</p></div>
 
-  <section class="verdict" id="verdict" aria-live="polite"><h2 id="v-title">Je demande à la NASA…</h2><p id="v-advice" class="advice"></p><p id="v-live" hidden></p><p id="v-text"></p><div id="reasons"></div><p class="small" id="v-margin"></p></section>
+  <section class="verdict" id="verdict" aria-live="polite"><h2 id="v-title">Je demande à la NASA…</h2><p id="v-advice" class="advice"></p><p id="v-live" hidden></p><p id="v-text"></p><div id="reasons"></div><p class="small" id="v-margin"></p><div class="row" id="keep-row" hidden><button type="button" id="keep">Garder dans mon carnet</button><button type="button" id="keep-see" hidden>Voir mon carnet</button></div><p id="keep-r" role="status"></p></section>
 
   <p class="stage-say">Regarde ce même jour, une année après l’autre&nbsp;:</p>
   <section class="stage" aria-label="Rejeu">

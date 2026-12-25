@@ -10,7 +10,7 @@ Projet né dans l'équipe **KASTWO** au **NASA International Space Apps Challeng
 
 ```sh
 npm start        # http://localhost:8080
-npm test         # 31 tests
+npm test         # 36 tests
 npm run build    # prépare dist/, prêt à publier
 npm run deploy   # publie sur Cloudflare Pages
 ```
@@ -28,6 +28,7 @@ Trois questions (quoi, où, quand), une réponse en une phrase, puis des détail
 - **Voir de l'espace** : la vraie photo satellite NASA du jour rejoué, au-dessus de la ville.
 - **Comparer** : le même événement dans quatre villes au plus, sans trancher quand l'écart peut venir du hasard.
 - **L'harmattan** : la brume sèche de novembre à mars, tirée des aérosols de la NASA et réglée sur la visibilité des aéroports.
+- **Le carnet de vérité** : garde un événement, dis après coup s'il a été gâché, et vois si MétéoScope avait raison. Tout reste dans le navigateur.
 - **L'affiche** : une image 1080 × 1920 avec la scène et le verdict, prête pour un statut.
 - **Depuis ta naissance** : ce que les nuits ont gagné à cette date, d'après la NASA depuis 1981.
 - **Décider** : la règle coût-perte dit si la bâche vaut son prix.
@@ -84,6 +85,7 @@ De règles publiées quand il y en a : WBGT à 32 °C (FIFA), 28 °C (World Athl
 | `src/duel.js` | la comparaison de villes |
 | `src/climate.js` | la tendance depuis 1981 |
 | `src/haze.js` | la brume sèche |
+| `src/notebook.js`, `src/notebook-ui.js` | le carnet de vérité |
 | `src/poster.js` | l'affiche |
 | `src/extras.js` | l'affichage de ces trois parties |
 | `src/scene.js` | la scène dessinée, 8 décors |

@@ -21,6 +21,8 @@ export async function loadReplays({ lat, lon, month, day, cal, signal, onYear })
   const work = async () => { while (queue.length) { const year = queue.shift(), centre = Date.UTC(year, month - 1, day), a = centre - (SPREAD + 2) * DAY; try { const b = { year, centre, ...parse(await getJson(urlFor(la, lo, a, centre + (SPREAD + 2) * DAY, !!cal?.haze && (inSeason(a) || inSeason(centre + (SPREAD + 2) * DAY))), signal), a) }; calibrate(b, cal); out.push(b); onYear?.(b, out.length, years.length); } catch (e) { if (e.name === 'AbortError') throw e; failed++; } } };
   await Promise.all(Array.from({ length: 6 }, work)); out.sort((a, b) => a.year - b.year); return { blocks: out, failed, lat: la, lon: lo };
 }
+/** Un seul jour récent. Jamais mis en cache : une valeur absente aujourd'hui sera peut-être publiée demain. */
+export async function loadDay({ lat, lon, dateMs, cal, haze, signal }) { const a = dateMs - 2 * DAY, z = Math.min(dateMs + 2 * DAY, Date.now()), r = await fetch(urlFor(+lat.toFixed(1), +lon.toFixed(1), a, z, !!haze && !!cal?.haze && inSeason(dateMs)), { signal, cache: 'no-store' }); if (!r.ok) throw new Error('nasa ' + r.status); return calibrate(parse(await r.json(), a), cal); }
 /** Des années entières, pour chercher la meilleure date. */
 export async function loadFullYears({ lat, lon, years, cal, signal, onYear, haze = false }) {
   const la = +lat.toFixed(1), lo = +lon.toFixed(1), out = [], queue = [...years]; const work = async () => { while (queue.length) { const y = queue.shift(), a = Date.UTC(y, 0, 1); const b = { year: y, ...parse(await getJson(urlFor(la, lo, a, Date.UTC(y, 11, 31), haze), signal), a) }; calibrate(b, cal); out.push(b); onYear?.(out.length, years.length); } };
